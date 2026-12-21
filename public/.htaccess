@@ -1,0 +1,32 @@
+DirectoryIndex index.html index.php
+
+<IfModule mod_rewrite.c>
+    Options -MultiViews -Indexes
+    RewriteEngine On
+
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Laravel staging
+    RewriteRule ^stage/index\.php$ - [L]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^stage(?:/.*)?$ stage/index.php [L]
+
+    # Laravel utama
+    RewriteRule ^(?:api(?:/|$)|sanctum(?:/|$)|broadcasting(?:/|$)|up$) index.php [L]
+
+    # Next.js static export
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Static frontend fallback
+    RewriteRule ^ index.html [L]
+</IfModule>
+# php -- BEGIN cPanel-generated handler, do not edit
+# Set the “ea-php85” package as the default “PHP” programming language.
+<IfModule mime_module>
+  AddHandler application/x-httpd-ea-php85 .php .php8 .phtml
+</IfModule>
+# php -- END cPanel-generated handler, do not edit
